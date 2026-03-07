@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import time
 import typing as T
 
@@ -88,7 +89,9 @@ class AsyncRedisClientBase:
                     redis_url = f"redis://{redis_info.host}:{redis_info.port}/{redis_info.db}"
 
                 client = aioredis.from_url(redis_url)  # type: ignore
-                await client.ping()  # Test connection
+                ping_result = client.ping()  # Some stubs type this as bool | Awaitable[bool]
+                if inspect.isawaitable(ping_result):
+                    await ping_result
                 return T.cast(aioredis.Redis, client)
             except redis_exc.ConnectionError as exc:
                 log.print_fail(f"Failed to connect to Redis server: {exc}")
