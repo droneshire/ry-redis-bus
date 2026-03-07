@@ -15,3 +15,4 @@ types-protobuf
 
 # Testing
 testcontainers[redis]
+ty

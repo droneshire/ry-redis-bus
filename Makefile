@@ -69,8 +69,25 @@ mypy_mod:
 		echo "No modified Python files to check with mypy"; \
 	fi
 
+ty_mod:
+	@MODIFIED_FILES=$$($(PY_MODIFIED_FIND_COMMAND)); \
+	if [ -z "$$MODIFIED_FILES" ]; then \
+		echo "No modified Python files to check with ty"; \
+	elif command -v ty >/dev/null 2>&1; then \
+		ty check --exit-zero $$MODIFIED_FILES; \
+	else \
+		echo "ty is not installed; skipping ty check"; \
+	fi
+
 mypy:
 	$(RUN_PY) mypy $(shell $(PY_FIND_COMMAND)) --config-file $(MYPY_CONFIG)
+
+ty:
+	@if command -v ty >/dev/null 2>&1; then \
+		ty check --exit-zero $(shell $(PY_FIND_COMMAND)); \
+	else \
+		echo "ty is not installed; skipping ty check"; \
+	fi
 
 pylint_mod:
 	@MODIFIED_FILES=$$($(PY_MODIFIED_FIND_COMMAND)); \
@@ -89,9 +106,9 @@ autopep8:
 isort:
 	isort $(shell $(PY_FIND_COMMAND))
 
-lint: check_format_fast mypy_mod pylint_mod
+lint: check_format_fast ty_mod pylint_mod
 
-lint_full: check_format mypy pylint
+lint_full: check_format ty pylint
 
 test:
 	$(RUN_PY) unittest discover -s test -p *_test.py -v
@@ -140,4 +157,4 @@ clean:
 	rm -rf packages/*.txt
 
 
-.PHONY: init install install_dev format check_format mypy pylint autopep8 isort lint test upgrade release clean
+.PHONY: init install install_dev format check_format mypy mypy_mod ty ty_mod pylint autopep8 isort lint lint_full test upgrade release clean
